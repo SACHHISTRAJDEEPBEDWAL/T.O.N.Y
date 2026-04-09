@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TONY - Tactical Omniscience Network Yield</title>
+    <meta name="description" content="TONY - Your Personal AI Assistant. Iron Man-grade intelligence at your command.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Orbitron:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <main class="hero-section">
+        <div id="blueprint-overlay"></div>
+        <canvas id="ember-canvas"></canvas>
+
+        <!-- ═══ ARC REACTOR ORB ═══ -->
+        <div class="arc-reactor-container" id="arc-reactor-container">
+            <div class="arc-reactor" id="arc-reactor">
+                <div class="reactor-ring ring-outer"></div>
+                <div class="reactor-ring ring-mid"></div>
+                <div class="reactor-ring ring-inner"></div>
+                <div class="reactor-core" id="reactor-core">
+                    <div class="core-glow"></div>
+                    <div class="core-pulse" id="core-pulse"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══ INTERACTION CARD ═══ -->
+        <div class="interaction-card">
+            <div class="card-header">
+                <div class="header-text">
+                    <h1 class="pixel-branding">TONY</h1>
+                    <span class="tagline" id="tagline">Tactical Omniscience Network Yield</span>
+                </div>
+                <div class="status-badge" id="core-state-badge">
+                    <span class="status-dot"></span>
+                    <span id="core-state-text">BOOTING</span>
+                </div>
+            </div>
+
+            <!-- Dynamic Content Area -->
+            <div class="card-body">
+
+                <!-- Boot Sequence -->
+                <div class="boot-area" id="boot-panel">
+                    <div class="boot-log" id="boot-log"></div>
+                    <div class="boot-progress">
+                        <div class="boot-progress-fill" id="boot-progress-fill"></div>
+                    </div>
+                </div>
+
+                <!-- Awareness (idle/standby) -->
+                <div class="awareness-area hidden" id="awareness-panel">
+                    <p class="awareness-text" id="awareness-text">Initializing systems...</p>
+                    <div class="awareness-bar">
+                        <div class="awareness-bar-fill" id="awareness-bar-fill"></div>
+                    </div>
+                </div>
+                
+                <!-- Thinking Animation -->
+                <div class="thinking-area hidden" id="thinking-panel">
+                    <div class="spinner-ring"></div>
+                    <p class="text">Processing intent...</p>
+                    <p class="thinking-log" id="thinking-log-text"></p>
+                </div>
+
+                <!-- Transcript Panel -->
+                <div class="transcript-area hidden" id="transcript-panel">
+                    <p class="label">LISTENING</p>
+                    <p class="text" id="transcript-text">"..."</p>
+                </div>
+
+                <!-- Response Panel -->
+                <div class="response-area hidden" id="response-panel">
+                    <p class="label">TONY RESPONSE</p>
+                    <p class="text" id="response-text"></p>
+                    
+                    <div class="waveform hidden" id="waveform">
+                        <div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
+                        <div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card Actions -->
+            <div class="card-actions">
+                <button class="mic-button" id="mic-btn" title="Click to speak">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                        <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                        <line x1="12" y1="19" x2="12" y2="23"/>
+                        <line x1="8" y1="23" x2="16" y2="23"/>
+                    </svg>
+                    <span id="mic-btn-label">Say "Hey Tony"</span>
+                </button>
+                <button class="lang-button" id="lang-btn" title="Change language">
+                    <span id="lang-flag">🌐</span>
+                    <span id="lang-name">Auto (Eng/Hin)</span>
+                </button>
+                <button class="personality-button" id="personality-btn" title="Switch personality mode">
+                    <span id="personality-icon">🤖</span>
+                    <span id="personality-name">JARVIS</span>
+                </button>
+                <button class="conv-mode-button" id="conv-mode-btn" title="Toggle Conversation Mode">
+                    <span id="conv-mode-icon">💬</span>
+                    <span id="conv-mode-label">Conv: OFF</span>
+                </button>
+                <button class="vision-button" id="vision-btn" title="Initiate Vision">
+                    <span id="vision-icon">👁</span>
+                    <span id="vision-label">Vision</span>
+                </button>
+                <div class="wake-indicator" id="wake-indicator">
+                    <span class="wake-dot"></span>
+                    <span class="wake-label">Always Listening</span>
+                </div>
+            </div>
+            
+            <video id="vision-video" autoplay playsinline style="display:none;"></video>
+            <canvas id="vision-canvas" style="display:none;"></canvas>
+        </div>
+
+        <!-- ═══ HOLOGRAPHIC SYSTEM DASHBOARD ═══ -->
+        <div class="holo-dashboard hidden" id="holo-dashboard">
+            <div class="holo-header">
+                <span class="holo-title">⬡ SYSTEM STATUS</span>
+                <button class="holo-close" id="holo-close">✕</button>
+            </div>
+            <div class="holo-grid">
+                <div class="holo-panel" id="panel-cpu">
+                    <div class="holo-panel-label">CPU USAGE</div>
+                    <div class="holo-metric" id="metric-cpu">0%</div>
+                    <div class="holo-bar"><div class="holo-bar-fill" id="cpu-bar-fill"></div></div>
+                </div>
+                <div class="holo-panel" id="panel-memory">
+                    <div class="holo-panel-label">MEMORY</div>
+                    <div class="holo-metric" id="metric-memory">0 / 0 GB</div>
+                    <div class="holo-bar"><div class="holo-bar-fill" id="mem-bar-fill"></div></div>
+                </div>
+                <div class="holo-panel" id="panel-uptime">
+                    <div class="holo-panel-label">SYSTEM UPTIME</div>
+                    <div class="holo-metric" id="metric-uptime">0h 0m</div>
+                </div>
+                <div class="holo-panel" id="panel-tony">
+                    <div class="holo-panel-label">TONY SESSION</div>
+                    <div class="holo-metric" id="metric-session">0m</div>
+                </div>
+                <div class="holo-panel wide" id="panel-log">
+                    <div class="holo-panel-label">ACTIVITY LOG</div>
+                    <div class="holo-log" id="holo-log-content">No recent activity.</div>
+                </div>
+                <div class="holo-panel wide" id="panel-info">
+                    <div class="holo-panel-label">LIVE INFO</div>
+                    <div class="holo-log" id="holo-info-content">Awaiting data...</div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <audio id="tts-audio-player"></audio>
+
+    <script type="module" src="app.js"></script>
+</body>
+</html>
