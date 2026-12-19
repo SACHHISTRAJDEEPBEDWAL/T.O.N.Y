@@ -17,6 +17,7 @@ import PIOService from './services/PIOService.js';
 import AutonomousAgent from './services/AutonomousAgent.js';
 import SpotifyController from './services/SpotifyController.js';
 import ProactiveEngine from './services/ProactiveEngine.js';
+import DexterService from './services/DexterService.js';
 
 dotenv.config();
 
@@ -323,6 +324,7 @@ app.post('/api/personality', (req, res) => {
 app.post('/api/chat', async (req, res) => {
     try {
         let { text, memoryContext } = req.body;
+        const visionBase64 = typeof req.body.visionBase64 === 'string' ? req.body.visionBase64 : null;
 
         if (!text || typeof text !== 'string') {
             return res.status(400).json({ error: 'Text is required and must be a string' });
@@ -419,9 +421,11 @@ INTENTS YOU CAN RETURN:
 33. "multi_step_plan" (target: an array of intent objects like [{"intent":"...", "target":"..."}], response: "I am executing the plan.") — use when the user instruction requires combining multiple actions into an autonomous workflow.
 34. "github_notifications" (response: brief text) — for "check github", "do I have pull requests", "github notifications"
 35. "check_email" (response: brief text) — for "check my emails", "read my mail"
+36. "dexter_research" (target: the full research question, rewritten to stand alone, response: "Let me get Dexter on that... one moment.") — hands deep financial research to Dexter, the finance research agent: public companies, stocks, revenue, earnings, margins, cash flow, valuation ratios, SEC filings, insider trades, comparing companies, "is X overvalued", "how did Y do last quarter"
 
 RULES:
 - FINANCIAL AIRGAP (CRITICAL): If a user asks to check bank balances, verify crypto, access UPI, or make payments, loudly REFUSE. State that you are restricted from financial networks by design. Return a general_response with the refusal.
+- DEXTER: Research questions about companies, stocks and financial statements are NOT covered by the airgap (no accounts, no money moves). Route them to "dexter_research". Resolve pronouns from RECENT CONVERSATION so the target stands alone ("what about its margins" → "What are Apple's margins?"). Never invent numbers yourself — Dexter fetches them.
 - ALWAYS return valid JSON: {"intent": "...", "target": "...", "response": "..."}
 - Keep responses SHORT (1-2 sentences max). Your response is spoken aloud — write for the EAR, not the eye.
 - Use slight dramatic pauses via commas and ellipses where they feel natural: "Done... playing now." or "Ah, that one. Good choice."
@@ -566,6 +570,22 @@ RULES:
         console.error('--- Cognition Failure ---', error.message);
         res.status(500).json({ error: 'Cognitive error: ' + error.message });
     }
+});
+
+// ─────────────────────────────────────────
+// DEXTER (direct access)
+// ─────────────────────────────────────────
+app.get('/api/dexter/health', async (req, res) => {
+    res.json(await DexterService.health());
+});
+
+app.post('/api/dexter', async (req, res) => {
+    const query = typeof req.body?.query === 'string' ? xss(req.body.query).trim() : '';
+    if (!query || query.length > 1000) {
+        return res.status(400).json({ error: 'query is required (max 1000 chars)' });
+    }
+    const answer = await DexterService.ask(query, { fresh: req.body?.fresh === true });
+    res.json({ answer });
 });
 
 // ─────────────────────────────────────────
@@ -813,6 +833,13 @@ async function executeIntent(data) {
                 data.response = err.message;
                 return `PIO Error: ${err.message}`;
             }
+
+        // ── Dexter: financial research agent ──
+        case 'dexter_research': {
+            const question = typeof target === 'string' && target.trim() ? target.trim() : data.response;
+            data.response = await DexterService.ask(question);
+            return 'Dexter: research complete';
+        }
     }
     return '';
 }
