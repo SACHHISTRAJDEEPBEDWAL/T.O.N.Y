@@ -1,0 +1,48 @@
+name: T.O.N.Y Call
+
+# Rings your phone with a spoken message.
+#  - Manual:   Actions tab -> "T.O.N.Y Call" -> Run workflow -> type a message
+#  - From code (T.O.N.Y server, a phone shortcut, any script): repository_dispatch, event_type "call"
+#  - From a commit: push a change to alerts/latest.txt on main
+# The repo is public: the message shows up in the run page, so keep it non-private.
+
+on:
+  workflow_dispatch:
+    inputs:
+      message:
+        description: "What should TONY say?"
+        required: true
+        default: "Hey, this is TONY. Your call system works."
+  repository_dispatch:
+    types: [call]
+  push:
+    branches: [main]
+    paths: ["alerts/latest.txt"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tony-call
+  cancel-in-progress: false
+
+jobs:
+  call:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            callsystem
+            alerts
+      - name: Ring the phone
+        run: python3 callsystem/call.py --from-event
+        env:
+          TWILIO_ACCOUNT_SID: ${{ secrets.TWILIO_ACCOUNT_SID }}
+          TWILIO_AUTH_TOKEN: ${{ secrets.TWILIO_AUTH_TOKEN }}
+          TWILIO_FROM_NUMBER: ${{ secrets.TWILIO_FROM_NUMBER }}
+          MY_PHONE_NUMBER: ${{ secrets.MY_PHONE_NUMBER }}
+          CALL_VOICE: ${{ vars.CALL_VOICE }}
+          CALL_LANGUAGE: ${{ vars.CALL_LANGUAGE }}
+          CALL_ATTEMPTS: ${{ vars.CALL_ATTEMPTS }}

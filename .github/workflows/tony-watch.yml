@@ -1,0 +1,46 @@
+name: T.O.N.Y Watch
+
+# Every 10 minutes: checks all your repos for failed builds, failed deploys and
+# issues/PRs labelled "urgent", plus Gmail for urgent mail, and calls you if
+# anything turned up since the last successful check.
+# GitHub can run scheduled jobs a few minutes late; nothing gets skipped.
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: tony-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: callsystem
+      - name: Check and call
+        run: python3 callsystem/watch.py
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          WATCH_TOKEN: ${{ secrets.WATCH_TOKEN }}
+          URGENT_LABEL: ${{ vars.URGENT_LABEL }}
+          GMAIL_ADDRESS: ${{ secrets.GMAIL_ADDRESS }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          GMAIL_VIP: ${{ secrets.GMAIL_VIP }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          TWILIO_ACCOUNT_SID: ${{ secrets.TWILIO_ACCOUNT_SID }}
+          TWILIO_AUTH_TOKEN: ${{ secrets.TWILIO_AUTH_TOKEN }}
+          TWILIO_FROM_NUMBER: ${{ secrets.TWILIO_FROM_NUMBER }}
+          MY_PHONE_NUMBER: ${{ secrets.MY_PHONE_NUMBER }}
+          CALL_VOICE: ${{ vars.CALL_VOICE }}
+          CALL_LANGUAGE: ${{ vars.CALL_LANGUAGE }}
+          CALL_ATTEMPTS: ${{ vars.CALL_ATTEMPTS }}

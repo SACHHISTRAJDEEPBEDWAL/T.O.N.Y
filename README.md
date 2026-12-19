@@ -124,8 +124,8 @@ TONY listens, thinks, speaks, and *acts* — opening apps, controlling Spotify a
 
 ```bash
 # Clone the repository
-git clone https://github.com/YOUR_USERNAME/tony-ai.git
-cd tony-ai
+git clone https://github.com/SACHHISTRAJDEEPBEDWAL/T.O.N.Y.git
+cd T.O.N.Y
 
 # Install dependencies
 cd server
@@ -142,10 +142,16 @@ cp .env.example .env
 PORT=3001
 GROQ_API_KEY=your_groq_key
 ELEVENLABS_API_KEY=your_elevenlabs_key
+ELEVENLABS_VOICE_ID=pNInz6obpgDQGcFmaJgB
 SPOTIFY_CLIENT_ID=your_spotify_client_id
 SPOTIFY_CLIENT_SECRET=your_spotify_client_secret
+SPOTIFY_REDIRECT_URI=http://127.0.0.1:3001/auth/spotify/callback
 GITHUB_TOKEN=your_github_personal_access_token
 ```
+
+Only `GROQ_API_KEY` is required. Without ElevenLabs, TONY speaks with your browser's built-in voice; without Spotify, music commands fall back to media keys. Spotify no longer accepts `localhost` redirect URIs, so register the `127.0.0.1` one above in your Spotify dashboard.
+
+Your chat history, memory and Spotify tokens are saved in `server/data/`. That folder is git-ignored, so none of it ends up on GitHub.
 
 ### Run
 
@@ -156,6 +162,14 @@ node server.js
 ```
 
 Navigate to `http://localhost:3001` — TONY is live.
+
+---
+
+## 📞 Call System
+
+TONY can ring your phone. A GitHub Actions workflow checks all your repos every 10 minutes and calls you when a build or deploy fails, when an issue gets the `urgent` label, or when an urgent email reaches Gmail. You can also trigger a call by hand from the Actions tab, or from TONY itself with one API request. It uses Twilio, and if you miss the call it rings once more.
+
+Setup and costs are in [`callsystem/README.md`](callsystem/README.md).
 
 ---
 
@@ -179,7 +193,9 @@ Navigate to `http://localhost:3001` — TONY is live.
 ## 📁 Project Structure
 
 ```
-tony-ai/
+T.O.N.Y/
+├── .github/workflows/       # Call system: tony-call.yml, tony-watch.yml
+├── callsystem/              # call.py (Twilio), watch.py (repo + Gmail checks)
 ├── public/                  # Frontend
 │   ├── index.html           # Main UI
 │   ├── app.js               # Client-side logic & voice input
@@ -187,7 +203,9 @@ tony-ai/
 ├── server/
 │   ├── server.js             # Express server & intent routing
 │   ├── providers/
-│   │   └── GroqProvider.js   # Groq LLM integration
+│   │   ├── BaseProvider.js       # Shared provider interface
+│   │   ├── GroqProvider.js       # Groq LLM integration
+│   │   └── AnthropicProvider.js  # Claude provider
 │   └── services/
 │       ├── BrainOrchestrator.js   # Multi-agent brain routing
 │       ├── AutonomousAgent.js     # ReAct autonomous workflows
@@ -196,7 +214,7 @@ tony-ai/
 │       ├── SystemExecutor.js      # OS-level command execution
 │       ├── PIOService.js          # Personal Identity Orchestrator
 │       └── ProactiveEngine.js     # Proactive monitoring engine
-├── .env.example
+│   └── .env.example
 └── .gitignore
 ```
 
@@ -214,6 +232,7 @@ tony-ai/
 | **Music Control** | Spotify Web API + OAuth 2.0 |
 | **Security** | Helmet, express-rate-limit, xss |
 | **Frontend** | Vanilla HTML/CSS/JS |
+| **Alerts** | GitHub Actions + Twilio Voice (Python, standard library only) |
 
 ---
 
@@ -226,6 +245,7 @@ tony-ai/
 - [x] Persistent memory & conversation context
 - [x] Hindi/Hinglish language support
 - [x] Personal Identity Orchestrator (GitHub, Email)
+- [x] Phone-call alerts for failed builds, deploys and urgent email
 - [ ] Multimodal vision input
 - [ ] Wake-word detection ("Hey TONY")
 - [ ] Plugin system for third-party integrations
