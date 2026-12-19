@@ -406,6 +406,10 @@ def main() -> int:
     if os.environ.get("DRY_RUN") == "1":
         print("DRY RUN, would say:\n" + message)
         return 0
+    if not os.environ.get("TWILIO_ACCOUNT_SID"):
+        # Not set up yet: don't fail (and email) every 10 minutes.
+        warn(f"{len(items)} alert(s) but no Twilio secrets yet, so no call. See callsystem/README.md.")
+        return 0
     try:
         status = call.place_call(message)
     except call.CallError as e:
