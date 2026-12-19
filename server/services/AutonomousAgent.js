@@ -31,7 +31,9 @@ When the task is fulfilled, return status: "complete" and put the final summary 
             console.log(`[Autonomous] 🔄 Iteration ${currentIteration}`);
             
             // Ask AI for next step
-            const aiDecisionStr = await brain.fastAgent.generateResponse(history[0].content, history.slice(1), "Provide the next JSON step.");
+            const aiReply = await brain.fastAgent.generateResponse(history[0].content, history.slice(1), "Provide the next JSON step.");
+            // Providers return { json, thinkingLog, raw }; older ones returned a string.
+            const aiDecisionStr = typeof aiReply === 'string' ? aiReply : String(aiReply?.raw ?? JSON.stringify(aiReply?.json ?? {}));
             
             let decision;
             try {

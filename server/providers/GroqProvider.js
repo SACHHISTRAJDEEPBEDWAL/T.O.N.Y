@@ -78,7 +78,7 @@ class GroqProvider extends BaseProvider {
             parsedJson = { intent: "smart_fallback", target: "", response: "Parsing failure during high-level thought processes." };
         }
         
-        return { json: parsedJson, thinkingLog };
+        return { json: parsedJson, thinkingLog, raw: content };
     }
 }
 
