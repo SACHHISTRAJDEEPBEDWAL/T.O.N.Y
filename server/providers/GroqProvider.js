@@ -5,6 +5,9 @@ class GroqProvider extends BaseProvider {
         super(apiKey);
         this.model = model;
         this.apiUrl = "https://api.groq.com/openai/v1/chat/completions";
+        this.label = "Groq";
+        this.visionModel = "llama-3.2-11b-vision-preview";
+        this.extraParams = { temperature: 0.3 };
     }
 
     setModel(modelName) {
@@ -38,7 +41,7 @@ class GroqProvider extends BaseProvider {
             messages.push({ role: "user", content: currentInput });
         }
 
-        const activeModel = visionBase64 ? "llama-3.2-11b-vision-preview" : this.model;
+        const activeModel = visionBase64 ? (this.visionModel || this.model) : this.model;
 
         const response = await fetch(this.apiUrl, {
             method: 'POST',
@@ -49,7 +52,7 @@ class GroqProvider extends BaseProvider {
             body: JSON.stringify({
                 model: activeModel,
                 messages: messages,
-                temperature: 0.3,
+                ...this.extraParams,
                 max_tokens: 1500,
                 stream: false
             })
@@ -57,11 +60,11 @@ class GroqProvider extends BaseProvider {
 
         if (!response.ok) {
             const err = await response.text();
-            throw new Error(`Groq (${activeModel}): ${err}`);
+            throw new Error(`${this.label} (${activeModel}): ${err}`);
         }
 
         const data = await response.json();
-        let content = data.choices[0].message.content;
+        let content = data.choices?.[0]?.message?.content || "";
         
         let thinkingLog = "";
         const thinkMatch = content.match(/<think>([\s\S]*?)<\/think>/);

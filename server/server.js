@@ -71,8 +71,12 @@ const {
     SPOTIFY_REDIRECT_URI = `http://localhost:3001/auth/spotify/callback`
 } = process.env;
 
-// Brain — Claude when ANTHROPIC_API_KEY is set, otherwise Groq
-const cluster = new BrainOrchestrator({ anthropicKey: process.env.ANTHROPIC_API_KEY, groqKey: GROQ_API_KEY });
+// Brain — Claude, Gemini or Groq, whichever key is in .env (in that order)
+const cluster = new BrainOrchestrator({
+    anthropicKey: process.env.ANTHROPIC_API_KEY,
+    geminiKey: process.env.GEMINI_API_KEY,
+    groqKey: GROQ_API_KEY,
+});
 
 // Spotify Controller (works even if keys aren't set yet)
 const spotify = (SPOTIFY_CLIENT_ID && SPOTIFY_CLIENT_SECRET)

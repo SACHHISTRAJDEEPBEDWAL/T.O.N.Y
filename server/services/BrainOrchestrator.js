@@ -1,13 +1,14 @@
 import GroqProvider from '../providers/GroqProvider.js';
 import AnthropicProvider from '../providers/AnthropicProvider.js';
+import GeminiProvider from '../providers/GeminiProvider.js';
 
 class BrainOrchestrator {
     /**
-     * @param {{ anthropicKey?: string, groqKey?: string } | string} keys
-     *   Claude is used when ANTHROPIC_API_KEY is set; otherwise Groq (legacy: a bare string is a Groq key).
+     * @param {{ anthropicKey?: string, geminiKey?: string, groqKey?: string } | string} keys
+     *   First key found wins: Claude, then Gemini (free tier), then Groq. A bare string is a Groq key (legacy).
      */
     constructor(keys) {
-        const { anthropicKey, groqKey } = typeof keys === 'string' ? { groqKey: keys } : (keys || {});
+        const { anthropicKey, geminiKey, groqKey } = typeof keys === 'string' ? { groqKey: keys } : (keys || {});
 
         if (anthropicKey) {
             const main = process.env.CLAUDE_MODEL || 'claude-opus-5-5';
@@ -17,13 +18,21 @@ class BrainOrchestrator {
             this.fastAgent = new AnthropicProvider(anthropicKey, fast);    // Quick routing & simple tasks
             this.deepAgent = this.primaryAgent;
             console.log(`[Brain] Claude online: ${main} (deep) / ${fast} (fast)`);
+        } else if (geminiKey) {
+            const main = process.env.GEMINI_MODEL || 'gemini-3.8-flash';
+            const fast = process.env.GEMINI_FAST_MODEL || main;
+            this.provider = 'gemini';
+            this.primaryAgent = new GeminiProvider(geminiKey, main);
+            this.fastAgent = new GeminiProvider(geminiKey, fast);
+            this.deepAgent = this.primaryAgent;
+            console.log(`[Brain] Gemini online: ${main} (deep) / ${fast} (fast)`);
         } else if (groqKey) {
             this.provider = 'groq';
             this.primaryAgent = new GroqProvider(groqKey, "llama-3.3-70b-versatile"); // Main Intelligence
             this.fastAgent = new GroqProvider(groqKey, "llama3-8b-8192"); // Quick routing & simple tasks
             this.deepAgent = new GroqProvider(groqKey, "llama-3.3-70b-versatile"); // Placeholder for larger deep-think model if needed
         } else {
-            throw new Error("No AI key found. Add ANTHROPIC_API_KEY (Claude) or GROQ_API_KEY to server/.env");
+            throw new Error("No AI key found. Add GEMINI_API_KEY (free), ANTHROPIC_API_KEY (Claude) or GROQ_API_KEY to server/.env");
         }
     }
 
